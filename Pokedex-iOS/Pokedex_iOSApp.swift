@@ -11,7 +11,7 @@ import SwiftUI
 struct Pokedex_iOSApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            PokedexTabView()
         }
     }
 }
