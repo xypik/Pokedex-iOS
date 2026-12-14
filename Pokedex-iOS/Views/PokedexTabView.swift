@@ -1,37 +1,53 @@
-//
-//  PokedexTabView.swift
-//  Pokedex-iOS
-//
-//  Created by Xiao Yuan Lv on 12/13/26.
-//
-
-
 import SwiftUI
+import SwiftData
 
 struct PokedexTabView: View {
 
-    @State private var viewModel = PokemonViewModel()
+    @Environment(\.modelContext) private var modelContext
+
+    @State private var viewModel: PokemonViewModel?
+    @State private var selectedTab = 0
 
     var body: some View {
+        Group {
+            if let viewModel {
+                TabView(selection: $selectedTab) {
 
-        TabView {
+                    NavigationStack {
+                        ContentView(viewModel: viewModel)
+                    }
+                    .tabItem {
+                        Label(
+                            "Pokédex",
+                            systemImage: "square.grid.2x2.fill"
+                        )
+                    }
+                    .tag(0)
 
-            ContentView(viewModel: viewModel)
-            .tabItem {
-                Label("Pokédex", systemImage: "square.grid.2x2.fill")
-            }
+                    NavigationStack {
+                        PokemonFavoriteView(viewModel: viewModel)
+                    }
+                    .tabItem {
+                        Label("Favorites", systemImage: "heart.fill")
+                    }
+                    .tag(1)
+                }
+                .tint(.red)
 
-            NavigationStack {
-                PokemonFavoriteView(viewModel: viewModel)
-            }
-            .tabItem {
-                Label("Favorites", systemImage: "heart.fill")
+            } else {
+                ProgressView()
             }
         }
-        .tint(.red)
-    }
-}
+        .task {
+            if viewModel == nil {
+                let repository = SwiftDataFavoriteRepository(
+                    modelContext: modelContext
+                )
 
-#Preview {
-    PokedexTabView()
+                viewModel = PokemonViewModel(
+                    favoriteRepository: repository
+                )
+            }
+        }
+    }
 }

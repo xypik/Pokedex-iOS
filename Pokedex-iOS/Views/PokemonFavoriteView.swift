@@ -7,11 +7,15 @@
 
 
 import SwiftUI
+import SwiftData
 
 struct PokemonFavoriteView: View {
 
     @Bindable var viewModel: PokemonViewModel
 
+    @Query(sort: \FavoritePokemon.savedAt, order: .reverse)
+    private var favorites: [FavoritePokemon]
+    
     private let columns = [
         GridItem(.flexible()),
         GridItem(.flexible())
@@ -19,9 +23,9 @@ struct PokemonFavoriteView: View {
 
     var body: some View {
 
-        Group {
+        ScrollView {
 
-            if viewModel.favoritePokemon.isEmpty {
+            if favorites.isEmpty {
 
                 ContentUnavailableView(
                     "No Favorites Yet",
@@ -32,31 +36,35 @@ struct PokemonFavoriteView: View {
                 )
 
             } else {
+                LazyVGrid(columns: columns, spacing: 16) {
 
-                ScrollView {
+                    ForEach(favorites) { favorite in
 
-                    LazyVGrid(columns: columns, spacing: 16) {
-
-                        ForEach(viewModel.favoritePokemon) { pokemon in
-
-                            NavigationLink {
-                                PokemonDetailView(pokemon: pokemon)
-                            } label: {
-                                PokemonCardView(
-                                        pokemon: pokemon,
-                                        isFavorite: viewModel.isFavorite(pokemon),
-                                        onFavoriteTap: {
-                                            viewModel.toggleFavorite(for: pokemon)
-                                        }
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
+                        favoriteCard(for: favorite)
+                       
                     }
-                    .padding()
                 }
+                .padding()
             }
         }
         .navigationTitle("Favorites")
+    }
+    
+    @ViewBuilder
+    private func favoriteCard(
+        for favorite: FavoritePokemon
+    ) -> some View {
+        let pokemon = Pokemon(
+            name: favorite.name, url: favorite.url
+        )
+        
+        NavigationLink {
+            PokemonDetailView(pokemon: pokemon)
+        } label: {
+            PokemonCardView(pokemon: pokemon, isFavorite: true, onFavoriteTap: {
+                    viewModel.toggleFav(pokemon)
+                }
+            )
+        }.buttonStyle(.plain)
     }
 }

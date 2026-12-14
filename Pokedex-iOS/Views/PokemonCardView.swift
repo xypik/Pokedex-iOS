@@ -37,18 +37,10 @@ struct PokemonCardView: View {
             }
 
             // Pokémon artwork
-            AsyncImage(url: pokemon.imageURL) { image in
-                image
-                    .resizable()
-                    .scaledToFit()
-            } placeholder: {
-                ProgressView()
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 130)
-            .background(Color(.systemBackground).opacity(0.5))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-
+            PokemonArtworkView(pokemon: pokemon, frameSize: 130)
+                .background(Color(.systemBackground).opacity(0.5))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            
             // Pokémon information
             VStack(alignment: .leading, spacing: 4) {
                 Text(pokemon.formattedName)

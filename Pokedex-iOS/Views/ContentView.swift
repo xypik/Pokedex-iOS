@@ -1,10 +1,13 @@
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
 
     @Bindable var viewModel: PokemonViewModel
-
+    @Environment(\.modelContext) private var modelContext
+    @Query private var savedFavorites : [FavoritePokemon]
+    
     private let columns = [
         GridItem(.flexible()),
         GridItem(.flexible())
@@ -92,9 +95,11 @@ struct ContentView: View {
                                         } label: {
                                             PokemonCardView(
                                                     pokemon: pokemon,
-                                                    isFavorite: viewModel.isFavorite(pokemon),
+                                                    isFavorite: savedFavorites.contains {
+                                                        $0.id == pokemon.id
+                                                    },
                                                     onFavoriteTap: {
-                                                        viewModel.toggleFavorite(for: pokemon)
+                                                        viewModel.toggleFav(pokemon)
                                                     }
                                                 )
                                         }
@@ -144,7 +149,7 @@ struct ContentView: View {
                 }
             }
             .task {
-                viewModel.loadFavorites()
+                viewModel.configureFav(context: modelContext)
                 await viewModel.loadPokemon()
             }
         }

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct Pokedex_iOSApp: App {
@@ -13,5 +14,6 @@ struct Pokedex_iOSApp: App {
         WindowGroup {
             PokedexTabView()
         }
+        .modelContainer(for: FavoritePokemon.self)
     }
 }

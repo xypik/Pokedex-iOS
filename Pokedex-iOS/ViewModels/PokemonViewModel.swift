@@ -14,7 +14,7 @@ final class PokemonViewModel {
     var errorMessage: String?
     var searchText = ""
     var selectedType: String?
-    var favoriteIDs: Set<Int> = []
+   
 
     private(set) var isFiltering = false
 
@@ -23,6 +23,8 @@ final class PokemonViewModel {
 
     private var offset = 0
     private var typePokemonNames: Set<String>?
+    
+    private let favoriteRepository: FavoriteRepository
 
     let types = [
         "all", "normal", "fire", "water",
@@ -31,6 +33,10 @@ final class PokemonViewModel {
         "bug", "rock", "ghost", "dragon",
         "dark", "steel", "fairy"
     ]
+    
+    init(favoriteRepository: FavoriteRepository) {
+        self.favoriteRepository = favoriteRepository
+    }
 
     var filteredPokemon: [Pokemon] {
 
@@ -46,9 +52,7 @@ final class PokemonViewModel {
         }
     }
 
-    var favoritePokemon: [Pokemon] {
-        pokemon.filter { favoriteIDs.contains($0.id) }
-    }
+   
 
     func selectType(_ type: String) async {
 
@@ -75,36 +79,16 @@ final class PokemonViewModel {
         }
     }
 
-    func toggleFavorite(for pokemon: Pokemon) {
 
-        if favoriteIDs.contains(pokemon.id) {
-            favoriteIDs.remove(pokemon.id)
-        } else {
-            favoriteIDs.insert(pokemon.id)
+    func toggleFav(_ pokemon: Pokemon) {
+        do {
+            try favoriteRepository.toggleFavorite(pokemon)
+        } catch {
+            print("Failed to update favorite:", error)
         }
-
-        saveFavorites()
     }
 
-    func isFavorite(_ pokemon: Pokemon) -> Bool {
-        favoriteIDs.contains(pokemon.id)
-    }
-
-    private func saveFavorites() {
-        UserDefaults.standard.set(
-            Array(favoriteIDs),
-            forKey: "favoritePokemonIDs"
-        )
-    }
-
-    func loadFavorites() {
-        let savedIDs = UserDefaults.standard.array(
-            forKey: "favoritePokemonIDs"
-        ) as? [Int] ?? []
-
-        favoriteIDs = Set(savedIDs)
-    }
-
+    
     func loadPokemon() async {
 
         guard pokemon.isEmpty, !isLoading else { return }

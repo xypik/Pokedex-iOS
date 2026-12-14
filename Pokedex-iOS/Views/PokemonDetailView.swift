@@ -43,14 +43,9 @@ struct PokemonDetailView: View {
                             .font(.headline)
                             .foregroundStyle(.secondary)
 
-                        AsyncImage(url: detail.imageURL) { image in
-                            image
-                                .resizable()
-                                .scaledToFit()
-                        } placeholder: {
-                            ProgressView()
-                        }
-                        .frame(height: 220)
+                        PokemonArtworkView(pokemon: pokemon, frameSize: 200)
+                            .background(Color(.systemBackground).opacity(0.5))
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
 
                         Text(detail.name.capitalized)
                             .font(.largeTitle.bold())
